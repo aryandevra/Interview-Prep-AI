@@ -9,9 +9,13 @@ import { DB_APPNAME, DB_NAME } from '../constants/index.js';
  */
 const connectDB = async () => {
   try {
-    const conn = await mongoose.connect(
-      `${env.MONGO_URI}/${DB_NAME}?appName=${DB_APPNAME}`
-    );
+    const mongoUri = new URL(env.MONGO_URI);
+    if (!mongoUri.pathname || mongoUri.pathname === '/') {
+      mongoUri.pathname = `/${DB_NAME}`;
+    }
+    mongoUri.searchParams.set('appName', DB_APPNAME);
+
+    const conn = await mongoose.connect(mongoUri.toString());
     console.log(`MongoDB Connected: ${conn.connection.host}`);
   } catch (error) {
     console.error(error);
